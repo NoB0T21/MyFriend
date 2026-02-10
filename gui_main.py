@@ -2,9 +2,8 @@ import time
 import threading
 import tkinter as tk
 from tkinter import font as tkfont
-from PIL import Image, ImageTk
 
-import utils.gif as gif
+from controller import command_listener
 from utils.gif import GifPlayer
 from ears.mic import listen_until_silence
 from ears.mic_small import record_chunk
@@ -103,7 +102,6 @@ class BuddyGUI:
         self.current_gif = gif
         gif.play()
 
-    # 👇 your old while loop moved here
     def assistant_loop(self):
         print("🎧 Assistant ready...")
         active_until = 0
@@ -124,6 +122,7 @@ class BuddyGUI:
                 self.update_heard_text(f"Heard: {text}")
 
                 if not wake_word_detected(text):
+                    command_listener(text)
                     continue
 
                 print("👂 Wake detected")
@@ -138,6 +137,7 @@ class BuddyGUI:
                 continue
 
             self.update_heard_text(f"Command: {command_text}")
+            command_listener(command_text)
 
             self.set_gif(self.thinking_gif)
             reply = ThinkingBrain(command_text)

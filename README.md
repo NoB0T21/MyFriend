@@ -38,7 +38,8 @@ It also includes a **cute animated robot face GUI** that changes expressions whi
 ✅ Offline Text-to-Speech ( [Piper TTS](https://github.com/OHF-Voice/piper1-gpl) )  
 ✅ Animated GUI with GIF expressions  
 ✅ Works on low-end CPU laptops  
-✅ No cloud / no API cost
+✅ No cloud / no API cost   
+✅ Take Photos and Screenshots (say take picture / screenshot)
 
 ---
 
@@ -51,6 +52,8 @@ It also includes a **cute animated robot face GUI** that changes expressions whi
 | TTS      | [Piper (fast + offline)]((https://github.com/OHF-Voice/piper1-gpl)) |
 | Brain    | [Ollama (phi3:mini) ]((https://ollama.com/))    |
 | Audio    | sounddevice            |
+| picture    | cv2            |
+| screenshort    | pyautogui            |
 | GIF      | Pillow                 |
 | Language | Python 3.10+           |
 
