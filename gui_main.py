@@ -1,4 +1,5 @@
 import tkinter as tk
+from tkinter import font as tkfont
 import threading
 from PIL import Image, ImageTk
 
@@ -15,7 +16,7 @@ import time
 ACTIVE_TIMEOUT = 10
 
 
-WAKE_WORDS = ["hey buddy", "hey friend", "hello buddy", "hello"]
+WAKE_WORDS = ["hey Misaki", "hey missaki", "hey missus", "hello saki", "hello missaki", "hello missus" "hello saki", "hello Misaki", "Misaki", "saki", "missaki", "missus", "micchan", "Sakki", "Sake", "Misako" ]
 
 
 def wake_word_detected(text: str) -> bool:
@@ -31,6 +32,20 @@ class BuddyGUI:
 
         self.label = tk.Label(root)
         self.label.pack(expand=True, fill="both")
+
+        custom_font = ("Comic Sans MS", 8, "bold")
+
+        self.heard_label = tk.Label(
+            root,
+            text="",
+            justify="left",
+            font=custom_font,
+            bg="black",
+            fg="white",
+            anchor="nw"
+        )
+        self.heard_label.place(x=0, y=270, width=300)
+        self.tk_font = tkfont.Font(font=custom_font)
 
         self.frames = {}
         self.current_frames = None
@@ -65,6 +80,29 @@ class BuddyGUI:
 
         threading.Thread(target=self.assistant_loop, daemon=True).start()
 
+    def update_heard_text(self, text: str):
+        self.heard_label.config(text=text)
+
+        # Dynamically calculate height
+        max_width = self.heard_label.winfo_width() or 250  # fallback width
+        words = text.split(" ")
+        lines = []
+        current_line = ""
+
+        for word in words:
+            if self.tk_font.measure(current_line + " " + word) <= max_width:
+                current_line += " " + word if current_line else word
+            else:
+                lines.append(current_line)
+                current_line = word
+        if current_line:
+            lines.append(current_line)
+
+        # Set new height based on number of lines
+        line_height = self.tk_font.metrics("linespace")
+        new_height = line_height * len(lines)+3
+        self.heard_label.place(height=new_height)
+
     def set_gif(self, gif):
         if hasattr(self, "current_gif") and self.current_gif == gif:
             return
@@ -97,6 +135,7 @@ class BuddyGUI:
                     continue
 
                 print("Heard:", text)
+                self.update_heard_text(f"Heard: {text}")
 
                 if not wake_word_detected(text):
                     continue
@@ -115,6 +154,7 @@ class BuddyGUI:
                 continue
 
             print("Command:", command_text)
+            self.update_heard_text(f"Command: {command_text}")
             self.set_gif(self.thinking_gif)
             reply = ThinkingBrain(command_text)
 
@@ -148,6 +188,6 @@ class BuddyGUI:
 
 # start GUI
 root = tk.Tk()
-root.title("Buddy")
+root.title("Misaki")
 BuddyGUI(root)
 root.mainloop()
