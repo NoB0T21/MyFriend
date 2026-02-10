@@ -3,9 +3,8 @@ import numpy as np
 import queue
 
 audio_queue = queue.Queue()
-# Tune this if needed
 SILENCE_THRESHOLD = 2000    # lower = more sensitive
-MAX_SILENCE_FRAMES = 90   # ~450ms
+MAX_SILENCE_FRAMES = 90   # ~750ms
 
 SAMPLE_RATE = 16000
 FRAME_DURATION = 30  # ms
@@ -16,10 +15,8 @@ FRAME_SIZE = int(SAMPLE_RATE * FRAME_DURATION / 1000)
 def audio_callback(indata, frames, time, status):
     audio_queue.put(indata.copy())
 
-
 def rms(frame):
     return np.sqrt(np.mean(frame.astype(np.float32) ** 2))
-
 
 def listen_until_silence():
     frames = []
@@ -44,5 +41,4 @@ def listen_until_silence():
             if silence_frames > MAX_SILENCE_FRAMES:
                 break
 
-    # Convert to raw bytes for STT
     return np.concatenate(frames).tobytes()

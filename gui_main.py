@@ -1,28 +1,20 @@
+import time
+import threading
 import tkinter as tk
 from tkinter import font as tkfont
-import threading
 from PIL import Image, ImageTk
 
-from utils.gif import GifPlayer
 import utils.gif as gif
+from utils.gif import GifPlayer
 from ears.mic import listen_until_silence
 from ears.mic_small import record_chunk
 from brain.stt.auditoryCortex import sound_to_text
 from brain.tts.motorCortex import text_to_sound
 from brain.cerebrum import ThinkingBrain
 from utils.get_path import resource_path
-import time
+from utils.utils import wake_word_detected
 
 ACTIVE_TIMEOUT = 10
-
-
-WAKE_WORDS = ["hey Misaki", "hey missaki", "hey missus", "hello saki", "hello missaki", "hello missus" "hello saki", "hello Misaki", "Misaki", "saki", "missaki", "missus", "micchan", "Sakki", "Sake", "Misako" ]
-
-
-def wake_word_detected(text: str) -> bool:
-    text = text.lower()
-    return any(word in text for word in WAKE_WORDS)
-
 
 class BuddyGUI:
 
@@ -75,7 +67,6 @@ class BuddyGUI:
             300, 300
         )
 
-
         self.set_gif(self.idle_gif)
 
         threading.Thread(target=self.assistant_loop, daemon=True).start()
@@ -83,12 +74,10 @@ class BuddyGUI:
     def update_heard_text(self, text: str):
         self.heard_label.config(text=text)
 
-        # Dynamically calculate height
-        max_width = self.heard_label.winfo_width() or 250  # fallback width
+        max_width = self.heard_label.winfo_width() or 250
         words = text.split(" ")
         lines = []
         current_line = ""
-
         for word in words:
             if self.tk_font.measure(current_line + " " + word) <= max_width:
                 current_line += " " + word if current_line else word
@@ -111,20 +100,18 @@ class BuddyGUI:
         self.listen_gif.stop()
         self.thinking_gif.stop()
         self.talking_gif.stop()
-
         self.current_gif = gif
         gif.play()
 
     # 👇 your old while loop moved here
     def assistant_loop(self):
-
         print("🎧 Assistant ready...")
         active_until = 0
 
         while True:
             now = time.time()
 
-            # ---------------- SLEEP MODE ----------------
+            # -------------- SLEEP MODE ----------------
             if now > active_until:
                 self.set_gif(self.idle_gif)
 
@@ -134,7 +121,6 @@ class BuddyGUI:
                 if not text:
                     continue
 
-                print("Heard:", text)
                 self.update_heard_text(f"Heard: {text}")
 
                 if not wake_word_detected(text):
@@ -143,18 +129,16 @@ class BuddyGUI:
                 print("👂 Wake detected")
                 active_until = time.time() + ACTIVE_TIMEOUT
 
-
             # ---------------- ACTIVE MODE ----------------
             self.set_gif(self.listen_gif)
 
             command_audio = listen_until_silence()
-
             command_text = sound_to_text(command_audio)
             if not command_text:
                 continue
 
-            print("Command:", command_text)
             self.update_heard_text(f"Command: {command_text}")
+
             self.set_gif(self.thinking_gif)
             reply = ThinkingBrain(command_text)
 
@@ -165,26 +149,6 @@ class BuddyGUI:
             active_until = time.time() + ACTIVE_TIMEOUT
 
             time.sleep(0.05)
-
-    def load_gif(self, name, path):
-        gif = Image.open(resource_path(path))
-        frames = []
-        delays = []
-
-        try:
-            while True:
-                frame = ImageTk.PhotoImage(gif.copy())
-                frames.append(frame)
-
-                # read delay from GIF (default 40ms)
-                delay = gif.info.get("duration", 40)
-                delays.append(delay)
-
-                gif.seek(len(frames))
-        except EOFError:
-            pass
-
-        self.frames[name] = (frames, delays)
 
 # start GUI
 root = tk.Tk()

@@ -14,13 +14,11 @@ class GifPlayer:
 
         try:
             while True:
-                # resize frame
                 frame = gif.copy().convert("RGBA")
                 frame = frame.resize((width, height), Image.LANCZOS)
 
                 self.frames.append(ImageTk.PhotoImage(frame))
 
-                # ✅ CORRECT delay source
                 delay = gif.info.get("duration", 40)
                 self.delays.append(delay)
 
@@ -28,8 +26,6 @@ class GifPlayer:
 
         except EOFError:
             pass
-
-    # -----------------
 
     def play(self):
         if self.playing:
