@@ -1,17 +1,11 @@
-import time
-import threading
 import tkinter as tk
 from tkinter import font as tkfont
+from multiprocessing import Process, Queue
 
-from controller import command_listener
 from utils.gif import GifPlayer
-from ears.mic import listen_until_silence
-from ears.mic_small import record_chunk
-from brain.stt.auditoryCortex import sound_to_text
-from brain.tts.motorCortex import text_to_sound
-from brain.cerebrum import ThinkingBrain
 from utils.get_path import resource_path
-from utils.utils import wake_word_detected
+from workers.assistant import assistant_worker
+from workers.infoExtracter import infoExtration
 
 ACTIVE_TIMEOUT = 10
 
@@ -38,120 +32,90 @@ class BuddyGUI:
         self.heard_label.place(x=0, y=270, width=300)
         self.tk_font = tkfont.Font(font=custom_font)
 
-        self.frames = {}
-        self.current_frames = None
-        self.frame_index = 0
-
-        self.idle_gif = GifPlayer(
-            self.label,
-            resource_path("face/Idle.gif"),
-            300, 300
-        )
-
-        self.listen_gif = GifPlayer(
-            self.label,
-            resource_path("face/listening.gif"),
-            300, 300
-        )
-
-        self.thinking_gif = GifPlayer(
-            self.label,
-            resource_path("face/thinking.gif"),
-            300, 300
-        )
-
-        self.talking_gif = GifPlayer(
-            self.label,
-            resource_path("face/Talking1.gif"),
-            300, 300
-        )
+        # GIFs
+        self.idle_gif = GifPlayer(self.label, resource_path("face/Idle.gif"), 300, 300)
+        self.listen_gif = GifPlayer(self.label, resource_path("face/listening.gif"), 300, 300)
+        self.thinking_gif = GifPlayer(self.label, resource_path("face/thinking.gif"), 300, 300)
+        self.talking_gif = GifPlayer(self.label, resource_path("face/Talking1.gif"), 300, 300)
 
         self.set_gif(self.idle_gif)
 
-        threading.Thread(target=self.assistant_loop, daemon=True).start()
+        # ---------------- Multiprocessing setup ----------------
+        self.queue = Queue()
+        self.task_queue = Queue()
+
+        self.assistant_process = Process(
+            target=assistant_worker,
+            args=(self.queue,self.task_queue),
+            daemon=True
+        )
+        self.infoExtract_process = Process(
+            target=infoExtration,
+            args=(self.task_queue,),
+            daemon=True
+        )
+
+        self.assistant_process.start()
+        self.infoExtract_process.start()
+
+        self.root.after(50, self.check_queue)
 
     def update_heard_text(self, text: str):
         self.heard_label.config(text=text)
 
         max_width = self.heard_label.winfo_width() or 250
         words = text.split(" ")
+
         lines = []
         current_line = ""
+
         for word in words:
             if self.tk_font.measure(current_line + " " + word) <= max_width:
                 current_line += " " + word if current_line else word
             else:
                 lines.append(current_line)
                 current_line = word
+
         if current_line:
             lines.append(current_line)
 
-        # Set new height based on number of lines
         line_height = self.tk_font.metrics("linespace")
-        new_height = line_height * len(lines)+3
+        new_height = line_height * len(lines) + 3
         self.heard_label.place(height=new_height)
 
     def set_gif(self, gif):
         if hasattr(self, "current_gif") and self.current_gif == gif:
             return
-         
+
         self.idle_gif.stop()
         self.listen_gif.stop()
         self.thinking_gif.stop()
         self.talking_gif.stop()
+
         self.current_gif = gif
         gif.play()
 
-    def assistant_loop(self):
-        print("🎧 Assistant ready...")
-        active_until = 0
+    def check_queue(self):
+        while not self.queue.empty():
+            msg_type, value = self.queue.get()
 
-        while True:
-            now = time.time()
+            if msg_type == "heard":
+                self.update_heard_text(value)
 
-            # -------------- SLEEP MODE ----------------
-            if now > active_until:
-                self.set_gif(self.idle_gif)
+            elif msg_type == "gif":
+                if value == "idle":
+                    self.set_gif(self.idle_gif)
+                elif value == "listen":
+                    self.set_gif(self.listen_gif)
+                elif value == "thinking":
+                    self.set_gif(self.thinking_gif)
+                elif value == "talking":
+                    self.set_gif(self.talking_gif)
 
-                audio_bytes = record_chunk()
-                text = sound_to_text(audio_bytes)
+        self.root.after(50, self.check_queue)
 
-                if not text:
-                    continue
-
-                self.update_heard_text(f"Heard: {text}")
-
-                if not wake_word_detected(text):
-                    command_listener(text)
-                    continue
-
-                print("👂 Wake detected")
-                active_until = time.time() + ACTIVE_TIMEOUT
-
-            # ---------------- ACTIVE MODE ----------------
-            self.set_gif(self.listen_gif)
-
-            command_audio = listen_until_silence()
-            command_text = sound_to_text(command_audio)
-            if not command_text:
-                continue
-
-            self.update_heard_text(f"Command: {command_text}")
-            command_listener(command_text)
-
-            self.set_gif(self.thinking_gif)
-            reply = ThinkingBrain(command_text)
-
-            self.set_gif(self.talking_gif)
-            text_to_sound(reply)
-
-            # extend active time
-            active_until = time.time() + ACTIVE_TIMEOUT
-
-            time.sleep(0.05)
-
-# start GUI
-root = tk.Tk()
-root.title("Misaki")
-BuddyGUI(root)
-root.mainloop()
+if __name__ == "__main__":
+    root = tk.Tk()
+    root.title("Misaki")
+    BuddyGUI(root)
+    root.mainloop()
