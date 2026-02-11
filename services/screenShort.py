@@ -9,3 +9,4 @@ def screenshort():
     now = time.time()
     img = pyautogui.screenshot()
     img.save(f"{path}/screenShot_{now}.png")
+    return (f"{path}/screenShot_{now}.png")

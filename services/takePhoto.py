@@ -19,5 +19,4 @@ def take_photo():
         print("Failed to capture ❌")
 
     cap.release()
-
-take_photo()
+    return filename

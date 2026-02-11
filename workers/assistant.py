@@ -51,8 +51,6 @@ def assistant_worker(queue: Queue, task_queue:Queue):
         queue.put(("heard", f"Command: {command_text}"))
 
         tool = route_intent(command_text)
-        print("decision:", tool)
-        print("tool:", tool)
         if tool == "search_web":
             queue.put(("gif", "thinking"))
             print("search", command_text)
@@ -62,7 +60,8 @@ def assistant_worker(queue: Queue, task_queue:Queue):
             text_to_sound(reply)
 
         elif tool == "open_app" or tool == "system_control":
-            command_listener(command_text)
+            file_path = command_listener(command_text)
+            queue.put(("screenshot", file_path))
 
         else:
             queue.put(("gif", "thinking"))

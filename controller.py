@@ -1,4 +1,5 @@
 import os
+import winsound
 
 from services.screenShort import *
 from services.takePhoto import take_photo
@@ -17,10 +18,12 @@ def command_listener(text: str):
         cmd = text.lower().strip()
         keywords = ["ss", "screenshot", "screen shot", "take screenshot"]
         if any(k in cmd for k in keywords):
-            screenshort()
-            return
+            path = screenshort()
+            return path
         
         PHOTO_keywords = ["photo", "picture", "take picture", "take photo"]
         if any(k in cmd for k in PHOTO_keywords):
-            take_photo()
-            return
+            path = take_photo()
+            return path
+
+    winsound.Beep(1200, 120)
