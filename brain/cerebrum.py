@@ -1,11 +1,18 @@
 import ollama
 
+from services.memory import load_memory
+
+memory_text = load_memory()
+
 SYSTEM_PROMPT = (
     "You are Mikasa, Aryan's best friend. "
     "Talk like a real human. Very short replies only. "
     "Max 80 words. No explanations. "
     "No AI talk. No formal tone. "
     "Just simple friendly speech."
+
+    "Aryan facts:"
+    f"{memory_text}"   
 )
 
 def ThinkingBrain(text):

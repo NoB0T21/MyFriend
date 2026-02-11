@@ -23,6 +23,7 @@ Rules:
 - If question needs latest/current info → search_web
 - If user wants PC control → system_control
 - If opening apps → open_app
+- If user saying name, like, dislike, etc → chat (to extract info and remember)
 - Otherwise → chat
 """
 

@@ -39,8 +39,9 @@ It also includes a **cute animated robot face GUI** that changes expressions whi
 ✅ Animated GUI with GIF expressions  
 ✅ Works on low-end CPU laptops  
 ✅ No cloud / no API cost   
-✅ Take Photos and Screenshots (say take picture / screenshot)
-✅ Can access internet when ever she want
+✅ Take Photos and Screenshots (say take picture / screenshot)  
+✅ Can access internet when ever she want  
+✅ Mikami also has memory to keep information
 
 ---
 

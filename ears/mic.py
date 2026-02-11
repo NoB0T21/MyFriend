@@ -3,7 +3,7 @@ import numpy as np
 import queue
 
 audio_queue = queue.Queue()
-SILENCE_THRESHOLD = 2000    # lower = more sensitive
+SILENCE_THRESHOLD = 2500    # lower = more sensitive
 MAX_SILENCE_FRAMES = 90   # ~750ms
 
 SAMPLE_RATE = 16000

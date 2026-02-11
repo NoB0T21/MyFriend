@@ -66,8 +66,8 @@ def assistant_worker(queue: Queue, task_queue:Queue):
         else:
             queue.put(("gif", "thinking"))
             print("chat", command_text)
-            reply = ThinkingBrain(command_text)
             task_queue.put(("infoExtract", command_text))
+            reply = ThinkingBrain(command_text)
 
             queue.put(("gif", "talking"))
             text_to_sound(reply)

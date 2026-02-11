@@ -1,43 +1,56 @@
+import re
 import ollama
 import json
 
 SYSTEM_PROMPT = ("""
-   You are Mikasa, Aryan's best friend.
+You are Mikasa, Aryan's best friend.
 
-Your job:
-Extract ONLY important personal or long-term information from the user's message.
+Extract personal long-term information that should be remembered.
 
-Rules:
-- Ignore small talk
-- Ignore temporary info
-- Keep only useful memory facts
-- Return JSON list
+Store:
+- name
+- preferences
+- hobbies
+- skills
+- goals
+- relationships
+- important life facts
 
-Format:
-[
-  "fact 1",
-  "fact 2"
-]
+Ignore:
+- temporary moods
+- one-time events
+- casual small talk
 
-Return empty list [] if nothing important."""
+Return ONLY JSON list.
+
+Example:
+Input: "I like football"
+Output: ["User likes playing football"]
+
+Return [] if nothing important.
+"""
 )
 
 def selectInfo(text):
     stream = ollama.chat(
-        model="phi3:mini",
+        model="gemma3:1b",
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": text}
         ],
         options={
-            "temperature": 0.3,
-            "num_predict": 120
+            "temperature": 0,
+            "num_predict": 80
         }
     )
 
     content = stream['message']['content']
+    match = re.search(r"\[[\s\S]*?\]", content)
+
+    if not match:
+        return []
 
     try:
-        return json.loads(content)
+        return json.loads(match.group())
     except:
         return []
