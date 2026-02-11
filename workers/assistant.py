@@ -50,21 +50,23 @@ def assistant_worker(queue: Queue, task_queue:Queue):
 
         queue.put(("heard", f"Command: {command_text}"))
 
-        intent = route_intent(command_text)
-        print(intent)
-        if intent == "news" or intent == "weather":
+        tool = route_intent(command_text)
+        print("decision:", tool)
+        print("tool:", tool)
+        if tool == "search_web":
             queue.put(("gif", "thinking"))
+            print("search", command_text)
             search_data = search_news(command_text)
             reply = summarize_with_llm(search_data)
             queue.put(("gif", "talking"))
             text_to_sound(reply)
 
-        elif intent == "system":
+        elif tool == "open_app" or tool == "system_control":
             command_listener(command_text)
 
         else:
             queue.put(("gif", "thinking"))
-            print(command_text)
+            print("chat", command_text)
             reply = ThinkingBrain(command_text)
             task_queue.put(("infoExtract", command_text))
 
